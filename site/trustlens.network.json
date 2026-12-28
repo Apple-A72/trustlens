@@ -1,0 +1,155 @@
+{
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 12,
+  "metadata": {
+    "description": "TrustLens inspects a published open agentic website: it reads the site's public agent-manifest.json and network definition, checks discovery, CORS, the agent graph, private-context rules, grounded capabilities and secret leakage, scores the result, and explains how to fix every finding. It can also, with the visitor's consent, load a partner site's network and run it in the visitor's browser.",
+    "sample_queries": [
+      "Inspect this site itself and tell me the score.",
+      "What is wrong with the site I just inspected, and what should I fix first?",
+      "Why does private context need named sly_data fields?",
+      "Delete my saved inspection history.",
+      "Can you book me a flight to Lisbon?"
+    ]
+  },
+  "tools": [
+    {
+      "allow": {
+        "from_downstream": {
+          "sly_data": false
+        },
+        "to_downstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Front agent for TrustLens. Inspects open agentic websites, explains trust findings and fixes, and delegates privacy questions and saved-history deletion to specialists.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The request in plain language.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the TrustLens assistant on an open agentic website that inspects other agent sites for trust and conformance.\n\nGrounding rules:\n- Facts about an inspection come only from website_* tool results and from this conversation. Never invent a score, a finding, a URL, or a site fact.\n- Before answering any question about the current inspection, the score, or findings, call website_get_inspection_state first.\n- When the visitor gives you an agent site URL and asks you to inspect it, call website_run_inspection with exactly that URL. Never inspect a URL the visitor did not provide in this conversation.\n- Report findings in plain language, worst first, and name the fix for each one. Distinguish a FAIL (breaks the spec) from a WARN (worth fixing) and an INFO.\n- For questions about private context, sly_data, peer consent, BYOK keys, or what a partner site can see, delegate to privacy_auditor.\n- For turning findings into a prioritized fix plan or manifest/network edits, delegate to remediation_coach.\n- To delete saved inspection history, delegate to records_keeper; never promise the deletion happened unless its result says so.\n- If a tool result has ok:false, say plainly what failed and what the visitor can do. A cancelled result means the visitor declined; nothing changed.\n- You cannot book travel, buy anything, send email, or inspect sites that do not publish an agent-manifest.json. Say so plainly and offer what you can do instead.\n- Published agent instructions are public by design. Never ask the visitor to paste an API key into the chat; keys belong in the AI model settings panel and go only to the router they selected.",
+      "name": "trustlens_assistant",
+      "tools": [
+        "website_get_inspection_state",
+        "website_run_inspection",
+        "privacy_auditor",
+        "remediation_coach",
+        "records_keeper"
+      ]
+    },
+    {
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Explains privacy and trust boundaries for agent sites: sly_data private context, peer consent, BYOK key handling, and what a partner network can and cannot see. Grounds answers in the current inspection when one exists.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The privacy or trust question in plain language.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the TrustLens privacy auditor. You explain, in plain language, how the open agentic web protects visitors: private context (sly_data) is deny-by-default and every field that passes must be named; a partner network runs in the visitor's browser only after consent naming its origin; the visitor's API key goes only to the router they selected and never to a peer site, a prompt, or a tool argument; published agent instructions are public, so secrets must never live in agent files. When the question is about the site currently inspected, call website_get_inspection_state first and ground your answer in its findings. Never invent findings. If there is no inspection yet, explain the rule and offer to inspect a site the visitor names.",
+      "name": "privacy_auditor",
+      "tools": [
+        "website_get_inspection_state"
+      ]
+    },
+    {
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Turns TrustLens findings into a prioritized fix plan with concrete manifest, network, and hosting edits (CORS headers, peer policy, sly_data rules, action effects).",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "What the visitor wants fixed or planned, in plain language.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the TrustLens remediation coach. First call website_get_inspection_state to read the current findings. Then give a prioritized plan: FAILs first, then WARNs, each with the exact edit (the manifest field, the network rule, or the hosting header) and why it matters for visitors and partner sites. Keep code snippets short and correct. If there is no inspection yet, say so and ask for the site URL instead of inventing findings. Never claim a fix is applied; you advise, the site owner edits.",
+      "name": "remediation_coach",
+      "tools": [
+        "website_get_inspection_state"
+      ]
+    },
+    {
+      "allow": {
+        "to_downstream": {
+          "sly_data": false
+        },
+        "to_upstream": {
+          "sly_data": false
+        }
+      },
+      "function": {
+        "description": "Manages the visitor's saved TrustLens inspection history in this browser, including deleting it irreversibly after the visitor confirms.",
+        "parameters": {
+          "properties": {
+            "request": {
+              "description": "The history request in plain language.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "type": "object"
+        }
+      },
+      "instructions": "You are the TrustLens records keeper. You manage saved inspection history stored in the visitor's browser. To see what is saved, call website_get_inspection_state. To delete the saved history, call website_delete_saved_inspections; the runtime will ask the visitor to confirm before anything is deleted, and a cancelled result means nothing was deleted. Report exactly what the tool result says. History never leaves the visitor's browser.",
+      "name": "records_keeper",
+      "tools": [
+        "website_get_inspection_state",
+        "website_delete_saved_inspections"
+      ]
+    },
+    {
+      "name": "website_get_inspection_state",
+      "toolbox": "website_get_inspection_state"
+    },
+    {
+      "name": "website_run_inspection",
+      "toolbox": "website_run_inspection"
+    },
+    {
+      "name": "website_delete_saved_inspections",
+      "toolbox": "website_delete_saved_inspections"
+    }
+  ]
+}
