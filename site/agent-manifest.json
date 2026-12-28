@@ -1,0 +1,85 @@
+{
+  "actions": {
+    "agentTools": [
+      "get_inspection_state",
+      "run_inspection",
+      "delete_saved_inspections"
+    ],
+    "effects": {
+      "delete_saved_inspections": "irreversible",
+      "get_inspection_state": "read",
+      "run_inspection": "write"
+    },
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "trustlens_assistant",
+    "network": "trustlens",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "This is a static bundle; a public MCP facade requires an application host. Other agent sites can still load and run the published network definition."
+  },
+  "allowed_peers": [],
+  "brand": "TrustLens",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "trustlens",
+          "trustlens_assistant"
+        ],
+        "front_man": "trustlens_assistant",
+        "network": "trustlens",
+        "url": "trustlens"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Inspect an open agentic website for trust and conformance: discovery, CORS, agent graph, private-context rules, grounded capabilities, irreversible-action marking, and secret leakage, with a score and fixes.",
+      "front_man": "trustlens_assistant",
+      "hocon": "./trustlens.network.json",
+      "name": "trustlens",
+      "sample_queries": [
+        "Inspect this site itself and tell me the score.",
+        "What is wrong with the site I just inspected, and what should I fix first?",
+        "Why does private context need named sly_data fields?",
+        "Delete my saved inspection history.",
+        "Can you book me a flight to Lisbon?"
+      ],
+      "tags": [
+        "agentified-website",
+        "trust",
+        "conformance",
+        "developer-tool"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "TrustLens contacts a partner origin only when the visitor enters its URL and agrees on a consent card naming that origin. The partner network then runs in the visitor's browser on the visitor's own model key, with no site actions and no private context."
+  },
+  "theme": {
+    "primary": "#0b5cad"
+  }
+}
