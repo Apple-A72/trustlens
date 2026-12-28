@@ -1,0 +1,8 @@
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/trustlens.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
