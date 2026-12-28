@@ -1,0 +1,7 @@
+{
+  "available": false,
+  "front_man": "trustlens_assistant",
+  "network": "trustlens",
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "reason": "Static bundle: no public MCP facade. Load trustlens.network.json via agent-manifest.json and run it in your browser instead."
+}
