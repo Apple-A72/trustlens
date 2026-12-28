@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustLens — trust inspection for the open agentic web</title>
+<meta name="description" content="TrustLens reads a published agent site's public manifest and network definition, checks discovery, CORS, the agent graph, private-context rules, grounded capabilities and secret leakage, and explains every fix. An open agentic website: its own agents run in your browser on your key.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="lens" aria-hidden="true"></span>TrustLens</div>
+  <nav>
+    <a href="#inspect">Inspect</a>
+    <a href="#assistant">Ask the agents</a>
+    <a href="agent-manifest.json">agent-manifest.json</a>
+    <a href="trustlens.network.json">network</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Can you trust that agent site?</h1>
+    <p class="lede">On the open agentic web, any site can publish agents that other sites load and run.
+    TrustLens reads a site's public <code>agent-manifest.json</code> and network definition — the same files a
+    partner browser reads — and checks whether it is discoverable, grounded, private by default, and honest
+    about irreversible actions. Then its own agents explain the result.</p>
+    <ul class="hero-points">
+      <li>Discovery &amp; CORS</li>
+      <li>Agent graph</li>
+      <li>Private context (sly_data)</li>
+      <li>Grounded capabilities</li>
+      <li>Secret leakage</li>
+      <li>Consent before irreversible actions</li>
+    </ul>
+  </section>
+
+  <section id="inspect" class="card">
+    <h2>Inspect an agent site</h2>
+    <p>Paste a site folder URL, a network URL (<code>https://partner.example/their_network</code>), or a direct
+    <code>agent-manifest.json</code> URL. The files are fetched from your browser; nothing is sent to a TrustLens server, because there isn't one.</p>
+    <div class="inspect-row">
+      <label class="sr-only" for="target-url">Agent site URL</label>
+      <input id="target-url" type="url" placeholder="https://partner.example/their_network" autocomplete="off" spellcheck="false">
+      <button id="inspect-btn" class="primary">Inspect</button>
+    </div>
+    <div class="inspect-row secondary">
+      <button id="inspect-self-btn">Inspect TrustLens itself</button>
+      <button id="sample-healthy-btn">Sample: healthy site</button>
+      <button id="sample-risky-btn">Sample: risky site</button>
+    </div>
+    <p id="inspect-status" class="status" role="status"></p>
+
+    <div id="report" hidden>
+      <div class="report-head">
+        <div class="score-ring" id="score-ring"><span id="score-value">–</span><small id="score-grade"></small></div>
+        <div>
+          <h3 id="report-target"></h3>
+          <p id="report-summary" class="muted"></p>
+          <div class="report-actions">
+            <button id="export-btn">Export report JSON</button>
+            <button id="copy-badge-btn">Copy badge Markdown</button>
+            <button id="ask-peer-btn" hidden>Ask this site's agents</button>
+          </div>
+        </div>
+      </div>
+      <h3>Agent graph</h3>
+      <div id="graph" class="graph" aria-label="Agent network graph"></div>
+      <h3>Findings</h3>
+      <ol id="findings" class="findings"></ol>
+    </div>
+
+    <div id="history-wrap" hidden>
+      <h3>Saved inspections <span class="muted">(this browser only)</span></h3>
+      <ul id="history" class="history"></ul>
+      <button id="delete-history-btn" class="danger">Delete saved inspections</button>
+    </div>
+  </section>
+
+  <section id="assistant" class="card">
+    <h2>Ask the TrustLens agents</h2>
+    <p>TrustLens is itself an open agentic website. Its network
+    (<a href="trustlens.network.json">trustlens.network.json</a>) runs in your browser: a front agent,
+    a privacy auditor, a remediation coach, and a records keeper, grounded in the inspection above through
+    site actions. Other agent sites can load and run the same network.</p>
+
+    <details id="model-settings" open>
+      <summary>AI model settings (bring your own key)</summary>
+      <p class="muted">Your key stays in this browser and is sent only to the router you select — never to
+      TrustLens, a partner site, a prompt, or a tool argument. Use a key with a low spending limit.</p>
+      <div class="settings-grid">
+        <label>Router base URL
+          <input id="router-url" type="url" value="https://api.otari.ai/api/v1" spellcheck="false">
+        </label>
+        <label>Model
+          <input id="model-name" type="text" value="alibaba/qwen3.8-flash" spellcheck="false">
+        </label>
+        <label>API key
+          <input id="api-key" type="password" data-agent-check="key" placeholder="Your router API key" autocomplete="off">
+        </label>
+      </div>
+      <div class="inspect-row secondary">
+        <button id="save-settings-btn" data-agent-check="key-save" class="primary">Save and start</button>
+        <button id="forget-settings-btn">Forget saved key</button>
+        <span id="settings-status" class="status" role="status"></span>
+      </div>
+    </details>
+
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div class="chips" id="sample-chips"></div>
+    <div class="chat-row">
+      <label class="sr-only" for="chat-input">Message the TrustLens agents</label>
+      <textarea id="chat-input" data-agent-check="input" rows="2" placeholder="Ask the TrustLens agents…"></textarea>
+      <button id="chat-send" data-agent-check="send" class="primary">Send</button>
+    </div>
+    <p class="muted small">Actions: <span id="action-list">get_inspection_state (read) · run_inspection (write) · delete_saved_inspections (irreversible, asks you first)</span></p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="how">
+      <li><strong>Discover.</strong> From a site or network URL, TrustLens derives the site base and reads <code>agent-manifest.json</code>, <code>links.json</code>, and each published network definition — public files, fetched with no credentials.</li>
+      <li><strong>Check.</strong> The same areas the MVP spec defines: HTTPS and CORS, manifest completeness, router and peer policy, unique reachable agents, resolvable tool references, grounded capabilities, named <code>sly_data</code> fields, marked irreversible actions, and no secrets in public files.</li>
+      <li><strong>Explain.</strong> The TrustLens agents read the findings through a site action and turn them into a prioritized fix plan. Facts come from the inspection, not from the model.</li>
+      <li><strong>Connect.</strong> With your consent on a card naming the origin, TrustLens can load a partner site's network and run its front agent here, on your key, with no site actions and no private context — the composition the open agentic web is built on.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>TrustLens is a static site: HTML, CSS, JavaScript, and public JSON. No server, no account, no tracking.
+  Built for the Open Agentic Web Challenge; network definition and runtime are open for other agent sites to load.</p>
+</footer>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h3 id="confirm-title">Confirm</h3>
+  <p id="confirm-body"></p>
+  <pre id="confirm-args" class="confirm-args"></pre>
+  <div class="dialog-actions">
+    <button id="confirm-no">Keep things as they are</button>
+    <button id="confirm-yes" class="danger">Yes, do it</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
